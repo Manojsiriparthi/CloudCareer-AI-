@@ -1,0 +1,11 @@
+# After the first apply, copy this file to backend.tf, fill in the bucket name and
+# run: terraform init -migrate-state
+terraform {
+  backend "s3" {
+    bucket       = "cloudcareer-ai-tfstate-<ACCOUNT_ID>"
+    key          = "bootstrap/terraform.tfstate"
+    region       = "ap-south-1"
+    encrypt      = true
+    use_lockfile = true
+  }
+}

@@ -1,0 +1,11 @@
+# Copy to terraform.tfvars, which is not committed.
+aws_account_id = "<ACCOUNT_ID>"
+alarm_emails   = []
+
+# Repositories created since mid-2026 have numeric IDs in the subject. Older ones
+# use "repo:<OWNER>/<REPOSITORY>:environment:dev". See docs/deployment.md.
+github_subjects = ["repo:<OWNER>@<OWNER_ID>/<REPOSITORY>@<REPOSITORY_ID>:environment:dev"]
+
+# Optional custom domain. The certificate must be in us-east-1.
+# aliases             = ["app.example.com"]
+# acm_certificate_arn = "arn:aws:acm:us-east-1:<ACCOUNT_ID>:certificate/<ID>"

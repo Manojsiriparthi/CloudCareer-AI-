@@ -1,0 +1,13 @@
+terraform {
+  required_version = ">= 1.11.0, < 2.0.0"
+
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 6.0"
+
+      # CloudFront's WAF, metrics and log delivery exist only in us-east-1.
+      configuration_aliases = [aws.us_east_1]
+    }
+  }
+}
