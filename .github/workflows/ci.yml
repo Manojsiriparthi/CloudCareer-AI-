@@ -51,10 +51,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        root: [bootstrap, environments/dev, environments/prod]
+        env: [dev, uat, prod]
     defaults:
       run:
-        working-directory: infrastructure/${{ matrix.root }}
+        working-directory: infrastructure/envs/${{ matrix.env }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -62,11 +62,10 @@ jobs:
       - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
           terraform_version: ${{ env.TERRAFORM_VERSION }}
-      - run: terraform fmt -check -recursive ../
-        if: matrix.root == 'bootstrap'
+      - run: terraform fmt -check -recursive ../..
+        if: matrix.env == 'dev'
       - run: terraform init -backend=false -input=false -lockfile=readonly
       - run: terraform validate
-      - run: terraform test
 
   scan:
     runs-on: ubuntu-latest

@@ -42,7 +42,7 @@ while (($# > 0)); do
   case "$1" in
     --env)
       environment="${2:-}"
-      [[ "$environment" == dev || "$environment" == prod ]] || fail "$EXIT_USAGE" "--env must be dev or prod"
+      [[ "$environment" =~ ^(dev|uat|prod)$ ]] || fail "$EXIT_USAGE" "--env must be dev, uat or prod"
       shift 2
       ;;
     -h | --help)
@@ -67,7 +67,7 @@ done
 if [[ -n "$environment" ]]; then
   log "Reading settings from Terraform ($environment)"
   tf_output() {
-    terraform -chdir="$ROOT_DIR/infrastructure/environments/$environment" output -raw "$1" ||
+    terraform -chdir="$ROOT_DIR/infrastructure/envs/$environment" output -raw "$1" ||
       fail "$EXIT_USAGE" "could not read Terraform output $1. Has $environment been initialised and applied?"
   }
   FRONTEND_BUCKET="$(tf_output frontend_bucket)" || exit "$EXIT_USAGE"

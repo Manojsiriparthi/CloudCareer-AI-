@@ -9,19 +9,15 @@ variable "environment" {
   type        = string
 
   validation {
-    condition     = contains(["dev", "prod"], var.environment)
-    error_message = "environment must be dev or prod."
+    condition     = contains(["dev", "uat", "prod"], var.environment)
+    error_message = "environment must be dev, uat or prod."
   }
 }
 
 variable "github_subjects" {
-  description = "Exact GitHub OIDC sub claims allowed to deploy the frontend."
+  description = "Exact GitHub OIDC sub claims allowed to deploy the frontend. Leave empty to create no GitHub role."
   type        = list(string)
-}
-
-variable "permissions_boundary_arn" {
-  description = "Boundary for the deployer role, created by bootstrap/. The Terraform role can only create roles that carry it."
-  type        = string
+  default     = []
 }
 
 variable "force_destroy" {

@@ -17,9 +17,11 @@ test-results/
 *.tfstate
 *.tfstate.*
 *.tfplan
+# Only the environment files, which hold no secrets, are committed.
 *.tfvars
-!*.tfvars.example
-backend.hcl
+!infrastructure/envs/dev/dev.tfvars
+!infrastructure/envs/uat/uat.tfvars
+!infrastructure/envs/prod/prod.tfvars
 crash.log
 crash.*.log
 

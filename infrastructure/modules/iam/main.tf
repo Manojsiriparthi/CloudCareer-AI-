@@ -25,7 +25,6 @@ resource "aws_iam_role" "this" {
   name                 = var.role_name
   description          = var.description
   assume_role_policy   = data.aws_iam_policy_document.trust.json
-  permissions_boundary = var.permissions_boundary_arn
   max_session_duration = 3600
 }
 

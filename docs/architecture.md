@@ -10,9 +10,9 @@ flowchart TB
   cf --> alarms[CloudWatch alarms]
   waf --> alarms
   alarms --> sns[SNS email]
-  gh[GitHub Actions] -->|OIDC, short-lived credentials| roles[IAM roles]
-  roles --> site
-  roles --> cf
+  gh[GitHub Actions] -->|OIDC, short-lived credentials| role[Deployer IAM role]
+  role --> site
+  role --> cf
 ```
 
 The site bucket is in Mumbai (`ap-south-1`). WAF, CloudFront logs, alarms and the log bucket are in `us-east-1`, because AWS offers them for CloudFront only there.
@@ -39,9 +39,11 @@ The site bucket is in Mumbai (`ap-south-1`). WAF, CloudFront logs, alarms and th
 
 **Only blocked and counted requests are logged by WAF.** CloudFront logs already cover the rest. `Authorization` and `Cookie` headers are redacted.
 
-**A composition module.** Dev and prod both call `frontend-site`, so they can't drift apart by copy and paste.
+**A composition module.** Dev, uat and prod all call `frontend-site`, and differ only in their tfvars files.
 
-**Permissions boundary.** Terraform has to create the deployer role. The boundary stops it from creating a more powerful role and using that.
+**One state bucket, one key per environment.** This is simple to run. Anyone who can write to the whole bucket can change prod's state, so limit people who only need dev to the `dev/` prefix.
+
+**Terraform runs from a signed-in session.** GitHub can publish the site but not change infrastructure, so no pipeline holds broad AWS permissions.
 
 ## Accepted limits
 

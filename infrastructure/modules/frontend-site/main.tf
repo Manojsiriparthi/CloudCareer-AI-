@@ -57,15 +57,15 @@ module "monitoring" {
   alarm_emails        = var.alarm_emails
 }
 
-# Publishes content only. It cannot change infrastructure; the Terraform role
-# created in bootstrap/ does that.
+# Lets GitHub Actions publish content without stored AWS keys. It cannot change
+# infrastructure. The account must already have the GitHub OIDC provider.
 module "deployer_role" {
   source = "../iam"
+  count  = length(var.github_subjects) > 0 ? 1 : 0
 
-  role_name                = "${local.name_prefix}-frontend-deployer"
-  description              = "Uploads the ${var.environment} frontend and invalidates its CDN cache"
-  oidc_provider_arn        = "arn:aws:iam::${local.account_id}:oidc-provider/token.actions.githubusercontent.com"
-  github_subjects          = var.github_subjects
-  permissions_boundary_arn = var.permissions_boundary_arn
-  policy_json              = data.aws_iam_policy_document.deployer.json
+  role_name         = "${local.name_prefix}-frontend-deployer"
+  description       = "Uploads the ${var.environment} frontend and invalidates its CDN cache"
+  oidc_provider_arn = "arn:aws:iam::${local.account_id}:oidc-provider/token.actions.githubusercontent.com"
+  github_subjects   = var.github_subjects
+  policy_json       = data.aws_iam_policy_document.deployer.json
 }

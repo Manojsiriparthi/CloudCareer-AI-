@@ -27,9 +27,3 @@ variable "policy_json" {
   description = "Permissions policy as JSON."
   type        = string
 }
-
-variable "permissions_boundary_arn" {
-  description = "Permissions boundary for the role, if any."
-  type        = string
-  default     = null
-}

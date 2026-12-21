@@ -97,6 +97,7 @@ check "keeps old assets by default" bash -c '! grep -q -- "--delete" "$CALLS"'
 run "removes old assets on request" 0 PRUNE_OLD_ASSETS=true
 check "deletes only under assets/" grep -q 's3 sync assets s3://site-bucket/assets .*--delete' "$CALLS"
 run "reads settings from Terraform" 0 FRONTEND_BUCKET= CLOUDFRONT_DISTRIBUTION_ID= -- --env dev
+run "accepts uat" 0 FRONTEND_BUCKET= CLOUDFRONT_DISTRIBUTION_ID= -- --env uat
 run "skips the build on request" 0 SKIP_BUILD=true
 check "does not call npm" bash -c '! grep -q "^npm" "$CALLS"'
 

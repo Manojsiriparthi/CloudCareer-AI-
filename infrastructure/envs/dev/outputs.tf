@@ -19,7 +19,7 @@ output "distribution_domain_name" {
 }
 
 output "deployer_role_arn" {
-  description = "Value for AWS_DEPLOY_ROLE_ARN in the GitHub environment."
+  description = "Value for AWS_DEPLOY_ROLE_ARN in the GitHub environment. Null when github_subjects is empty."
   value       = module.frontend.deployer_role_arn
 }
 

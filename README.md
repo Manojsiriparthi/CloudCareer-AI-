@@ -25,8 +25,8 @@ npm run dev        # http://localhost:5173
 | Path | Contents |
 | --- | --- |
 | [frontend/](frontend/README.md) | React, TypeScript, Vite and Tailwind CSS application |
-| [infrastructure/](infrastructure/README.md) | Terraform modules, dev and prod environments, account bootstrap |
+| [infrastructure/](infrastructure/README.md) | Terraform modules, and the dev, uat and prod environments |
 | [scripts/](scripts/README.md) | Frontend deployment script and its tests |
 | [docs/architecture.md](docs/architecture.md) | How Phase 1 works, and why |
 | [docs/deployment.md](docs/deployment.md) | First deployment, releases, rollback and troubleshooting |
-| `.github/workflows/` | CI, frontend deployment and Terraform, all without stored AWS keys |
+| `.github/workflows/` | CI and frontend deployment, without stored AWS keys |

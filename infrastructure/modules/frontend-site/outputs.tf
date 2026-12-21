@@ -19,8 +19,8 @@ output "distribution_domain_name" {
 }
 
 output "deployer_role_arn" {
-  description = "Value for AWS_DEPLOY_ROLE_ARN in the GitHub environment."
-  value       = module.deployer_role.role_arn
+  description = "Value for AWS_DEPLOY_ROLE_ARN in the GitHub environment. Null when github_subjects is empty."
+  value       = one(module.deployer_role[*].role_arn)
 }
 
 output "waf_log_group" {

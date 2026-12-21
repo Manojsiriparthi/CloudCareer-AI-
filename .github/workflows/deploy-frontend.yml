@@ -6,7 +6,7 @@ on:
       environment:
         description: Environment to deploy to
         type: choice
-        options: [dev, prod]
+        options: [dev, uat, prod]
         default: dev
 
 permissions:
