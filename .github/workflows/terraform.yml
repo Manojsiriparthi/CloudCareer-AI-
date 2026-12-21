@@ -1,0 +1,61 @@
+name: Terraform
+
+# Runs only when someone starts it. Protect the prod-infrastructure environment
+# with required reviewers so that an apply waits for approval.
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Environment to change
+        type: choice
+        options: [dev, prod]
+        default: dev
+      action:
+        description: Plan shows changes. Apply makes them.
+        type: choice
+        options: [plan, apply]
+        default: plan
+
+permissions:
+  contents: read
+
+concurrency:
+  group: terraform-${{ inputs.environment }}
+
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: ${{ inputs.environment }}-infrastructure
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: infrastructure/environments/${{ inputs.environment }}
+    env:
+      TF_IN_AUTOMATION: 'true'
+      TF_INPUT: 'false'
+      TF_VAR_aws_account_id: ${{ vars.AWS_ACCOUNT_ID }}
+      TF_VAR_aws_region: ${{ vars.AWS_REGION }}
+      TF_VAR_github_subjects: ${{ vars.DEPLOY_GITHUB_SUBJECTS }}
+      TF_VAR_alarm_emails: ${{ vars.ALARM_EMAILS || '[]' }}
+      STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.AWS_TERRAFORM_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - run: terraform init -lockfile=readonly -backend-config="bucket=$STATE_BUCKET" -backend-config="region=$TF_VAR_aws_region"
+      - run: terraform plan -out=change.tfplan
+      - if: inputs.action == 'apply'
+        run: terraform apply change.tfplan
+      - if: inputs.action == 'apply'
+        run: terraform output
