@@ -37,6 +37,24 @@ describe('authentication screens', () => {
     expect(await screen.findByRole('status')).toHaveTextContent('No email was sent')
   })
 
+  it('keeps progress separate for each person on a shared browser', async () => {
+    const { user } = await renderApp('/learning')
+    const signInAs = async (email: string) => {
+      await user.click(screen.getAllByRole('button', { name: 'Sign out' })[0] as HTMLElement)
+      await user.type(await screen.findByLabelText('Email'), email)
+      await user.type(screen.getByLabelText('Password'), 'x')
+      await user.click(screen.getByRole('button', { name: 'Sign in' }))
+    }
+    await user.click(await screen.findByRole('button', { name: 'Mark as finished: AWS Skill Builder' }))
+
+    await signInAs('arjun@example.com')
+    expect(await screen.findByRole('button', { name: 'Mark as finished: AWS Skill Builder' })).toBeVisible()
+    expect(screen.getAllByText('arjun@example.com')[0]).toBeVisible()
+
+    await signInAs('priya@example.com')
+    expect(await screen.findByRole('button', { name: 'Mark as not finished: AWS Skill Builder' })).toBeVisible()
+  })
+
   it('signs out', async () => {
     const { user } = await renderApp('/dashboard')
     await user.click((await screen.findAllByRole('button', { name: 'Sign out' }))[0] as HTMLElement)

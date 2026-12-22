@@ -1,9 +1,12 @@
 import { isRecord, isStringArray, readJson, writeJson } from '@/lib/storage'
 import type { ActivityKind, Profile, Progress } from '@/types'
 
-/** Profile and progress live in this browser until the Phase 2 APIs exist. */
-const PROFILE_KEY = 'cloudcareer.profile.v1'
-const PROGRESS_KEY = 'cloudcareer.progress.v1'
+/**
+ * Profile and progress live in this browser until the Phase 2 APIs exist. They are
+ * saved per account, so someone else signing in on the same browser starts fresh.
+ */
+const profileKey = (account: string) => `cloudcareer.profile.v2:${account.toLowerCase()}`
+const progressKey = (account: string) => `cloudcareer.progress.v2:${account.toLowerCase()}`
 
 export const emptyProgress: Progress = {
   completed: { course: [], lab: [], question: [], roadmap: [] },
@@ -40,7 +43,7 @@ const isProgress = (value: unknown): value is Progress =>
   Array.isArray(value.activity) &&
   value.activity.every((a) => isRecord(a) && typeof a.label === 'string' && typeof a.at === 'string')
 
-export const loadProfile = () => readJson(localStorage, PROFILE_KEY, isProfile)
-export const saveProfile = (profile: Profile) => writeJson(localStorage, PROFILE_KEY, profile)
-export const loadProgress = () => readJson(localStorage, PROGRESS_KEY, isProgress) ?? emptyProgress
-export const saveProgress = (progress: Progress) => writeJson(localStorage, PROGRESS_KEY, progress)
+export const loadProfile = (account: string) => readJson(localStorage, profileKey(account), isProfile)
+export const saveProfile = (account: string, profile: Profile) => writeJson(localStorage, profileKey(account), profile)
+export const loadProgress = (account: string) => readJson(localStorage, progressKey(account), isProgress) ?? emptyProgress
+export const saveProgress = (account: string, progress: Progress) => writeJson(localStorage, progressKey(account), progress)

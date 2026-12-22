@@ -1,4 +1,3 @@
-export type SkillLevel = 0 | 1 | 2 | 3 | 4 | 5
 export type Difficulty = 'Beginner' | 'Intermediate' | 'Advanced'
 
 export type SkillArea =

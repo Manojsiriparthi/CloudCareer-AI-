@@ -1,7 +1,7 @@
 import { isRecord, isStringArray, readJson, writeJson } from '@/lib/storage'
 import type { User } from '@/types'
 
-export interface AuthService {
+interface AuthService {
   currentUser(): User | null
   signIn(email: string, password: string): Promise<User>
   register(name: string, email: string, password: string): Promise<User>

@@ -28,23 +28,35 @@ function withCompletion(progress: Progress, kind: ActivityKind, itemId: string, 
   }
 }
 
+const load = (account: string) => ({ account, profile: loadProfile(account), progress: loadProgress(account) })
+
 export function UserDataProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth()
-  const [savedProfile, setSavedProfile] = useState(loadProfile)
-  const [progress, setProgress] = useState(loadProgress)
+  const account = user?.email ?? ''
+  const [data, setData] = useState(() => load(account))
+  // A different person signed in: show their own saved data, not the last person's.
+  if (data.account !== account) setData(load(account))
+  const { profile: savedProfile, progress } = data
+
+  const setProgress = useCallback((update: (current: Progress) => Progress) => {
+    setData((current) => ({ ...current, progress: update(current.progress) }))
+  }, [])
 
   useEffect(() => {
-    saveProgress(progress)
-  }, [progress])
+    if (account) saveProgress(account, progress)
+  }, [account, progress])
 
-  const updateProfile = useCallback((next: Profile) => {
-    setSavedProfile(next)
-    return saveProfile(next)
-  }, [])
+  const updateProfile = useCallback(
+    (next: Profile) => {
+      setData((current) => ({ ...current, profile: next }))
+      return saveProfile(account, next)
+    },
+    [account],
+  )
 
   const setComplete = useCallback<UserDataValue['setComplete']>((kind, id, label, complete) => {
     setProgress((current) => withCompletion(current, kind, id, label, complete))
-  }, [])
+  }, [setProgress])
 
   const toggleLabStep = useCallback<UserDataValue['toggleLabStep']>((lab, step) => {
     setProgress((current) => {
@@ -56,7 +68,7 @@ export function UserDataProvider({ children }: { children: ReactNode }) {
         ? updated
         : withCompletion(updated, 'lab', lab.id, lab.title, complete)
     })
-  }, [])
+  }, [setProgress])
 
   const value = useMemo<UserDataValue>(
     () => ({
